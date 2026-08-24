@@ -550,7 +550,7 @@ class Diff
                         )));
                         $diffs[$pointer - 1] = array(
                             self::INSERT,
-                            mb_substr($insertion, 0, $overlap_length2),
+                            mb_substr($insertion, 0, -$overlap_length2),
                         );
                         $diffs[$pointer + 1] = array(
                             self::DELETE,

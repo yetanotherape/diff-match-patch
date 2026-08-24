@@ -443,6 +443,19 @@ class DiffTest extends TestCase
         ), $this->d->getChanges());
     }
 
+    public function testLineModePreservesTextsAfterReverseOverlap()
+    {
+        $overlap = str_repeat('x', Diff::LINEMODE_THRESOLD - 2);
+        $source = $overlap . 'old';
+        $destination = 'new' . $overlap;
+
+        // Skip half-match so the smallest possible input reaches line-mode.
+        $this->d->setTimeout(0)->main($source, $destination, true);
+
+        $this->assertSame($source, $this->d->text1());
+        $this->assertSame($destination, $this->d->text2());
+    }
+
     public function testCleanupEfficiency()
     {
         // Cleanup operationally trivial equalities.
