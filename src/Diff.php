@@ -530,7 +530,8 @@ class Diff
                 $overlap_length2 = $this->getToolkit()->commontOverlap($insertion, $deletion);
 
                 if ($overlap_length1 >= $overlap_length2) {
-                    if ($overlap_length1 >= mb_strlen($deletion) / 2 || $overlap_length1 >= mb_strlen($insertion) / 2) {
+                    // An empty edit has no overlap, even though half its length is zero.
+                    if ($overlap_length1 > 0 && ($overlap_length1 >= mb_strlen($deletion) / 2 || $overlap_length1 >= mb_strlen($insertion) / 2)) {
                         // Overlap found. Insert an equality and trim the surrounding edits.
                         array_splice($diffs, $pointer, 0, array(array(
                             self::EQUAL,
@@ -550,7 +551,7 @@ class Diff
                         )));
                         $diffs[$pointer - 1] = array(
                             self::INSERT,
-                            mb_substr($insertion, 0, $overlap_length2),
+                            mb_substr($insertion, 0, -$overlap_length2),
                         );
                         $diffs[$pointer + 1] = array(
                             self::DELETE,

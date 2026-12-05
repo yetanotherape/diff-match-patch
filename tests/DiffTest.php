@@ -443,6 +443,46 @@ class DiffTest extends TestCase
         ), $this->d->getChanges());
     }
 
+    public function testLineModePreservesTextsAfterReverseOverlap()
+    {
+        $overlap = str_repeat('x', Diff::LINEMODE_THRESOLD - 2);
+        $source = $overlap . 'old';
+        $destination = 'new' . $overlap;
+
+        // Skip half-match so the smallest possible input reaches line-mode.
+        $this->d->setTimeout(0)->main($source, $destination, true);
+
+        $this->assertSame($source, $this->d->text1());
+        $this->assertSame($destination, $this->d->text2());
+    }
+
+    public function testLineModePreservesTextsWhenSemanticCleanupFindsNoOverlap()
+    {
+        $line = str_repeat('x', Diff::LINEMODE_THRESOLD);
+        $source = "a\n\n{$line}\nb\nc";
+        $destination = "\nc\n{$line}\nb";
+
+        $this->d->setTimeout(0)->main($source, $destination, true);
+
+        $this->assertSame($source, $this->d->text1());
+        $this->assertSame($destination, $this->d->text2());
+    }
+
+    public function testCleanupSemanticPreservesNonEmptyEditPairedWithAnEmptyEdit()
+    {
+        foreach (array(array('abc', ''), array('', 'abc')) as list($source, $destination)) {
+            $this->d->setChanges(array(
+                array(Diff::DELETE, $source),
+                array(Diff::INSERT, $destination),
+            ));
+
+            $this->d->cleanupSemantic();
+
+            $this->assertSame($source, $this->d->text1());
+            $this->assertSame($destination, $this->d->text2());
+        }
+    }
+
     public function testCleanupEfficiency()
     {
         // Cleanup operationally trivial equalities.
